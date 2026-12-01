@@ -369,6 +369,16 @@
 			"image": "https://cdn.awc.moe/static/badges/anime/classics/2010/U7g/2010-Classic.png",
 			"thread": 76893
 		},
+		{	//2011 Classic
+			//https://anilist.co/forum/thread/71722
+			"id": "animeClassic2011",
+			"name": "2011 Classic Challenge",
+			"characters": [
+				30432	//Mephisto Pheles
+			],
+			"image": "https://cdn.awc.moe/static/badges/anime/classics/2011/rCv/2011-Classic.png",
+			"thread": 71722
+		},
 		{	//2012 Classic
 			//https://anilist.co/forum/thread/68020
 			"id": "animeClassic2012",
@@ -5402,6 +5412,30 @@
 			"image": "https://cdn.awc.moe/static/badges/anime/monthlies/2026/11/iFQ/Monthly-2026-November-Hard-Static.png",
 			"animated": "https://cdn.awc.moe/static/badges/anime/monthlies/2026/11/iFQ/Monthly-2026-November-Hard-Animated.png",
 			"thread": 93748
+		},
+		{	//December 2026 Monthly: Easy Mode
+			//https://anilist.co/forum/thread/94416
+			"id": "monthly2026DecEasy",
+			"name": "December 2026 Monthly Challenge: Easy Mode",
+			"characters": [
+				270811,	//Yuru
+				270810	//Asa
+			],
+			"image": "https://cdn.awc.moe/static/badges/anime/monthlies/2026/12/ljS/Monthly-2026-December-Easy-Static.png",
+			"animated": "https://cdn.awc.moe/static/badges/anime/monthlies/2026/12/ljS/Monthly-2026-December-Easy-Animated.png",
+			"thread": 94416
+		},
+		{	//December 2026 Monthly: Hard Mode
+			//https://anilist.co/forum/thread/94416
+			"id": "monthly2026DecHard",
+			"name": "December 2026 Monthly Challenge: Hard Mode",
+			"characters": [
+				270811,	//Yuru
+				270810	//Asa
+			],
+			"image": "https://cdn.awc.moe/static/badges/anime/monthlies/2026/12/ljS/Monthly-2026-December-Hard-Static.png",
+			"animated": "https://cdn.awc.moe/static/badges/anime/monthlies/2026/12/ljS/Monthly-2026-December-Hard-Animated.png",
+			"thread": 94416
 		},
 		/* ANIME PUZZLE BADGES */
 		{	//2048
