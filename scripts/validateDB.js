@@ -1,7 +1,10 @@
 /**
- * Structural validation for badges.jsonc. Checks that every challenge has a unique,
+ * Validation for badges.jsonc. Checks that every challenge has a unique,
  * well-formed ID, a name, a non-empty list of valid character IDs, at least one HTTPS
- * image URL (with no URL used twice), and a valid forum thread ID.
+ * image URL (with no URL used twice), and a valid forum thread ID. It also checks the
+ * section comments (every badge sits under one, and they line up with the badges one for one),
+ * that each LGCY badge has a current badge to pair with, and that the names the userscript
+ * reads to work out availability can be read.
  *
  * Prints every problem found, then exits with code 1 if there were any (so it can gate
  * CI). On success it prints summary statistics. It does not make network requests;
@@ -10,31 +13,10 @@
 const fs = require("fs");
 const PLACEHOLDER_URL = "https://cdn.awc.moe/static/web/images/badge-placeholder.png";	//Shared by many badges, so exempt from the uniqueness check
 
-/* ---------------- JSONC STRIPPER ---------------- */
-/**
- * Parses JSON that contains comments (JSONC).
- *
- * Block comments are removed first. Line comments are then removed one line at a time, tracking whether the scan is inside a string.
- *
- * @param {string} text Raw JSONC source.
- * @returns {any} The parsed JSON.
- */
-function parseJSONC(text) {	//Strip comments from JSONC
-	text = text.replace(/\/\*[\s\S]*?\*\//g, "");	//Remove block comments /* ... */
-	const lines = text.split("\n").map(line => {	//Remove line comments outside of strings
-		let inString = false;
-		let result = "";
-		for(let i = 0; i < line.length; i++) {
-			if(line[i] === '"' && line[i - 1] !== "\\") inString = !inString;	//Toggle on unescaped quotes
-			if(!inString && line[i] === "/" && line[i + 1] === "/") { break; }	//Rest of the line is a comment
-			result += line[i];
-		}
-		return result;
-	});
-	return JSON.parse(lines.join("\n"));
-}
+const {parseJSONC, readLayout} = require("./buildJSON.js");	//The same JSONC reader and section-comment reader the build uses, so the two cannot disagree
 
-const data = parseJSONC(fs.readFileSync("badges.jsonc", "utf8"));
+const text = fs.readFileSync("badges.jsonc", "utf8");
+const data = parseJSONC(text);
 
 /* ---------------- URL UNIQUENESS ---------------- */
 const seenBadgeURLs = new Map();	//URL -> ID of the challenge that first used it
@@ -147,6 +129,78 @@ for(const challenge of data.challenges) {
 	if(!Number.isInteger(challenge.thread) || challenge.thread <= 0) {
 		console.error(`Invalid thread on ${challenge.id}`);
 		errors++;
+	}
+}
+
+/* ---------------- LAYOUT AND NAME VALIDATION ---------------- */
+/**
+ * Checks that every badge whose availability the userscript works out from its name has a name it can read. The patterns here mirror closingTime()
+ * in awcChallengerPageBadges.user.js and must be kept in step with it. The script counts a name it cannot read as always open, and only says so in the browser console.
+ *
+ * Unreadable names, and Combined badges with no Timed badge to pair with, are errors. A Timed badge with no Combined one is only a warning.
+ *
+ * @param {Array<{id: string, name: string}>} challenges The database entries.
+ * @param {Array<{name: string, media: string|null, group: string|null}>} layout From readLayout(), one entry per challenge in the same order.
+ * @returns {string[]} One message per error. Warnings are printed here.
+ */
+function checkAvailabilityNames(challenges, layout) {
+	const MONTH_NAMES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+	const problems = [];
+	const staffPicks = [];	//Every badge in the Staff Picks group, with the year in its name if it has one
+	const bad = (challenge, expected) => problems.push(`${challenge.id} ("${challenge.name}"): expected a name like ${expected}, so the userscript would count it as always open.`);
+
+	challenges.forEach((challenge, i) => {
+		const where = `${layout[i].media ?? ""}/${layout[i].name}`;
+		const name = challenge.name;
+		if(where === "Anime/Monthly") {
+			const match = /^([A-Za-z]+) (\d{4}) Monthly/.exec(name);
+			if(!match || !MONTH_NAMES.includes(match[1].slice(0, 3).toLowerCase())) { bad(challenge, '"November 2026 Monthly"'); }
+		} else if(where === "Anime/Seasonal") {
+			if(!/^(Winter|Spring|Summer|Fall) (\d{4})/.test(name)) { bad(challenge, '"Fall 2026 ..." (Winter, Spring, Summer or Fall, then the year)'); }
+		} else if(where === "Anime/Special" && layout[i].group === "Staff Picks") {
+			const year = /Staff Picks Challenge:\s*(\d{4})/.exec(name)?.[1];
+			if(!year && !/Hanamaru|\(Combined\)/i.test(name)) { bad(challenge, '"Staff Picks Challenge: 2026 (Timed Mode)"'); }	//Combined names are checked below, more strictly
+			staffPicks.push({challenge, year});
+		} else if(layout[i].name === "End of Year") {
+			if(!/^(\d{4}) Yearly/.test(name)) { bad(challenge, '"2026 Yearly ..."'); }
+		}
+	});
+
+	const named = (year, mode) => staffPicks.some(entry => entry.challenge.name === `Staff Picks Challenge: ${year} (${mode})`);
+	for(const {challenge, year} of staffPicks) {
+		if(/\(Combined\)/.test(challenge.name)) {	//The script keeps a Combined badge open for whoever owns that year's Timed one, and finds it by name
+			const exact = /^Staff Picks Challenge: (\d{4}) \(Combined\)$/.exec(challenge.name)?.[1];
+			if(!exact) { problems.push(`${challenge.id} ("${challenge.name}"): expected exactly "Staff Picks Challenge: 2026 (Combined)", which is how the userscript pairs it with the Timed badge.`); }
+			else if(!named(exact, "Timed Mode")) { problems.push(`${challenge.id} ("${challenge.name}"): no "Staff Picks Challenge: ${exact} (Timed Mode)" badge to pair with, so it would close for everyone at the deadline.`); }
+		} else if(/\(Timed Mode\)/.test(challenge.name) && named(year, "Hanamaru Mode") && !named(year, "Combined")) {
+			console.warn(`Warning: ${challenge.id}: ${year} has Timed and Hanamaru Mode badges but no Combined one.`);
+		}
+	}
+	return problems;
+}
+
+const layout = readLayout(text);
+const layoutMismatch = layout.findIndex((entry, i) => entry.id !== data.challenges[i]?.id);
+if(layout.length !== data.challenges.length || layoutMismatch !== -1) {
+	console.error(`Could not match the section comments to the badges (found ${layout.length} IDs in the text, ${data.challenges.length} parsed${layoutMismatch === -1 ? "" : `, first difference at #${layoutMismatch + 1}: "${layout[layoutMismatch].id}" vs "${data.challenges[layoutMismatch]?.id}"`}).`);
+	errors++;
+} else {	//The checks below read the layout badge by badge, so they need it to line up
+	for(const entry of layout.filter(entry => !entry.name)) {
+		console.error(`Badge "${entry.id}" is not under any section comment.`);
+		errors++;
+	}
+	const allIDs = new Set(data.challenges.map(challenge => challenge.id));
+	for(const challenge of data.challenges) {	//Legacy badge: the same ID as the current one with LGCY on the end
+		if(/LGCY$/.test(challenge.id) && !allIDs.has(challenge.id.replace(/LGCY$/, ""))) {
+			console.error(`Legacy badge "${challenge.id}" has no current badge "${challenge.id.replace(/LGCY$/, "")}" to pair with`);
+			errors++;
+		}
+	}
+	if(layout.every(entry => entry.name) && data.challenges.every(challenge => typeof challenge.name === "string")) {
+		for(const message of checkAvailabilityNames(data.challenges, layout)) {
+			console.error(message);
+			errors++;
+		}
 	}
 }
 

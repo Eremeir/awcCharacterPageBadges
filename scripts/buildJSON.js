@@ -171,7 +171,8 @@ function readOpenEvents(text, knownIDs, now = new Date()) {
  * Builds the badgesIndex.json contents.
  *
  * Throws, which fails the CI run, if the comments cannot be matched to the badges one for one, if a badge has no section,
- * or if a legacy badge (an ID ending in LGCY) has no current badge to pair with.
+ * if a legacy badge (an ID ending in LGCY) has no current badge to pair with.
+ * validateDB.js checks all of these (and the badge names) first, with every problem reported at once; these throws are a last line of defence.
  *
  * @param {string} text Raw JSONC source, for the comments.
  * @param {{challenges: object[]}} data The parsed (and AVIF-converted) database.
@@ -297,11 +298,10 @@ async function main() {
 	}
 	*/
 
+	const index = buildIndex(text, data);	//After the AVIF conversion above, so it carries the same animated URLs; before any file is written, so a failure leaves no half-built output
 	const output = JSON.stringify(data, null, 2);
-	fs.writeFileSync("badges.json", output);
-
-	const index = buildIndex(text, data);	//After the AVIF conversion above, so it carries the same animated URLs
 	const indexOutput = JSON.stringify(index);	//No indentation: nobody edits it, and it is the one the userscript downloads
+	fs.writeFileSync("badges.json", output);
 	fs.writeFileSync(INDEX_FILE, indexOutput);
 
 	console.log(`Generated badges.json (${data.challenges.length} challenges, ${output.length} bytes)`);
@@ -314,7 +314,11 @@ async function main() {
 	console.log(`\tGIF → AVIF: ${gifToAvifCount}`);
 }
 
-main().catch(error => {	//Report any failure and exit non-zero so CI treats the build as failed
-	console.error(error);
-	process.exit(1);
-});
+if(require.main === module) {	//validateDB.js loads this file for parseJSONC() and readLayout() without building anything
+	main().catch(error => {	//Report any failure and exit non-zero so CI treats the build as failed
+		console.error(error);
+		process.exit(1);
+	});
+}
+
+module.exports = {parseJSONC, readLayout};
