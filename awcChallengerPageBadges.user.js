@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AWC Challenger Page Badges
 // @namespace    https://github.com/Eremeir
-// @version      1.0.2
+// @version      1.0.3
 // @description  Shows the badges a challenger has not earned yet inside their categories on awc.moe, with a switch in the page header
 // @author       Eremeir
 // @homepageURL  https://github.com/Eremeir/awcCharacterPageBadges
@@ -127,6 +127,13 @@ const LINKED_OWNERSHIP = {	//Owning the badge on the left counts as owning the b
 for(const year of yearsFrom(2019)) {	//End of Year: Hard counts as Easy, and Easy as Participation (so Hard counts as both)
 	LINKED_OWNERSHIP[`animeYearly${year}Hard`] = [`animeYearly${year}Easy`];
 	LINKED_OWNERSHIP[`animeYearly${year}Easy`] = [`animeYearly${year}Part`];
+}
+for(const id of ["Challenge", "Community", "Design", "Development", "List", "Review", "Winner"]) {	//Heroes' War: any of its badges counts as the generic one
+	LINKED_OWNERSHIP[`herosWar${id}`] = ["herosWarGeneric"];
+}
+LINKED_OWNERSHIP["herosWarWinner"].unshift("herosWarReview");	//The Winner badge also counts as the Review one
+for(const id of ["MostDamage", "FirstHit", "FirPlu", "FinPlu", "FirKon", "FinKon", "FirEle", "FinEle", "FirMoha", "FinMoha"]) {	//Anniversary Boss Battle: every extended variant counts as the basic badge
+	LINKED_OWNERSHIP[`anniversaryBossBattle${id}`] = ["anniversaryBossBattle"];
 }
 const DIM_UNOWNED = true;	//Grey out unowned badges so they can be told apart from earned ones
 const HEADED_SECTIONS = ["Anime/Special", "Anime/Seasonal", "Anime/Collection", "Anime/Event"];	//Categories whose groups the page shows under small headings (<h2>) when the script has to make the groups itself. Other categories get one badge row per group, like Genre
@@ -1194,6 +1201,10 @@ function injectStyles() {
 			outline: none;
 			background: rgba(255, 255, 255, 0.1);
 		}
+		.awc-un-collapse:focus-visible, .awc-un-gear:focus-visible, .awc-un-dash-row:focus-visible, .awc-un-purge:focus-visible, .awc-un-mark:focus-visible, .awc-un-foot button:focus-visible, .awc-un-foot a:focus-visible, #awc-un-lift:focus-visible {
+			outline: 2px solid rgb(var(--color-blue, 61, 180, 242));
+			outline-offset: 2px;
+		}
 		.awc-un-dash-row .awc-un-bar {
 			grid-column: 1 / -1; height: 5px;
 		}
@@ -1272,6 +1283,7 @@ function createSwitchButton(page) {
 		const made = document.createElement("button");
 		made.className = "legacy-toggle";
 		made.title = "Toggle legacy badge";
+		made.setAttribute("aria-label", made.title);
 		const icon = document.createElement("img");
 		icon.width = 24;
 		icon.height = 24;
@@ -1428,7 +1440,7 @@ function buildBadge(group, badges, page, granted = false, closed = group.unobtai
 		img.className = version.legacySide ? `${LEGACY_CLASSES} hidden` : "badge-style-new";
 		img.loading = "lazy";	//The page does the same: a hidden image is not fetched until it is shown
 		img.decoding = "async";
-		img.alt = version.entry.name;
+		img.alt = granted ? version.entry.name : `${version.entry.name} (not earned)`;
 		img.title = version.entry.name;
 		img.src = getStaticURL(version.entry);
 		if(granted) { showAnimated(img, version.entry); }	//A badge counted as owned looks like an owned one: animated where it can be
@@ -2181,6 +2193,8 @@ function addDashboard(data, scan, includeAll) {
 			warn.className = "awc-un-dash-warn";
 			warn.textContent = "!";
 			warn.title = `${row.closing} badge${row.closing === 1 ? "" : "s"} you do not have yet will not be available forever`;
+			warn.setAttribute("role", "img");
+			warn.setAttribute("aria-label", warn.title);
 			numbers.appendChild(warn);
 		}
 		cell.append(name, numbers, bar(row.owned, row.total));
@@ -2397,7 +2411,8 @@ let scrollTopButton = null;	//The back-to-top button, and what keeps it up to da
 let scrollTopWatch = null;
 let tiltSwitch = null;	//The tilt button added to the left of the page's header
 let tiltHeader = null;	//The header it sits in, and what that header's style attribute was before
-const TILT_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 6.5L19.5 3.5V20.5L4.5 17.5Z"/><ellipse cx="12.2" cy="12" rx="4.1" ry="5"/><path d="M10.3 10.4Q11.3 8.9 12.9 8.6" opacity=".75"/></svg>');	//A badge card tipped in perspective with a round badge on it
+const TILT_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="11" cy="12.6" rx="5.8" ry="8.2" transform="rotate(-24 11 12.6)"/><ellipse cx="11.5" cy="12.9" rx="2.8" ry="3.9" transform="rotate(-24 11.5 12.9)"/><path d="M19.6 2.2v4.4M17.4 4.4h4.4"/><path d="M20.8 10.2h.01"/></svg>');
+const UNOWNED_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 12A8.5 8.5 0 0 1 11.26 3.53" stroke-dasharray=".1 2.1"/><path d="M9.13 2.11L11.26 3.53 9.41 5.3"/><path d="M16.25 4.64A8.5 8.5 0 0 1 19.7 15.59" stroke-dasharray="2 1.7"/><path d="M22 14.46L19.7 15.59 19.1 13.1"/><path d="M16.25 19.36A8.5 8.5 0 0 1 5.04 16.88"/><path d="M4.87 19.43L5.04 16.88 7.5 17.6"/><circle cx="12" cy="12" r="2.8"/></svg>');
 
 /**
  * Finds whatever scrolls the page: the page itself, or (when the site keeps the page height fixed and scrolls an inner panel instead) the
@@ -2715,7 +2730,7 @@ function installHeaderSwitch(onChange, mode) {
 	const icon = document.createElement("img");
 	icon.width = 25;
 	icon.height = 25;
-	icon.src = SWITCH_ICON;
+	icon.src = UNOWNED_ICON
 	icon.alt = "";
 	icon.draggable = false;
 	icon.style.marginRight = "0.4em";
