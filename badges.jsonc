@@ -749,6 +749,16 @@
 			"image": "https://i.postimg.cc/jqgsdTPW/Collection-Franchise-Pretty-Cure.png",
 			"thread": 58215
 		},
+		{	//Ranma 1/2 Collection
+			//https://anilist.co/forum/thread/94642
+			"id": "ranmaCollection",
+			"name": "Ranma 1/2 Collection Challenge",
+			"characters": [
+				668	//Ranma Saotome
+			],
+			"image": "https://cdn.awc.moe/static/badges/anime/collections/franchise/ranma-%C2%BD/7Nh/Collection-Franchise-Ranma-%C2%BD.png",
+			"thread": 94642
+		},
 		{	//Slayers Collection
 			//https://anilist.co/forum/thread/66523
 			"id": "slayersCollection",
