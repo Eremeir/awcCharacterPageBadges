@@ -6435,24 +6435,24 @@
 			"thread": 40936
 		},
 		{	//Zodiac III: Tarot (Upright)
-			//https://anilist.co/forum/thread/40936
+			//https://anilist.co/forum/thread/69234
 			"id": "zodiacTarot",
 			"name": "Tarot Zodiac Challenge (Upright)",
 			"characters": [
 				46169	//Nozomi Toujou
 			],
 			"image": "https://i.postimg.cc/mD7D5qD2/Special-Zodiac-III-Upright.png",
-			"thread": 40936
+			"thread": 69234
 		},
 		{	//Zodiac III: Tarot (Reversed)
-			//https://anilist.co/forum/thread/40936
+			//https://anilist.co/forum/thread/69234
 			"id": "zodiacTarotReversed",
 			"name": "Tarot Zodiac Challenge (Reversed)",
 			"characters": [
 				121430	//Elias Ainsworth
 			],
 			"image": "https://i.postimg.cc/fR0JdJN9/Special-Zodiac-III-Reverse.png",
-			"thread": 40936
+			"thread": 69234
 		},
 		/* ANIME TIER BADGES */
 		{	//Anime Tier: Beginners (Legacy)
@@ -7032,12 +7032,22 @@
 		/* MANGA TIER BADGES */
 		{	//Manga Tier: Beginner
 			//https://anilist.co/forum/thread/6395
+			"id": "mangaTierBeginnerLGCY",
+			"name": "Manga Tier: Beginner's Challenge (Legacy)",
+			"characters": [
+				73935	//Saitama
+			],
+			"image": "https://cdn.awc.moe/static/badges/manga/tiers/beginners/n2E/Tier-Manga-Beginners-Legacy.png",
+			"thread": 6395
+		},
+		{	//Manga Tier: Beginner
+			//https://anilist.co/forum/thread/6395
 			"id": "mangaTierBeginner",
 			"name": "Manga Tier: Beginner's Challenge",
 			"characters": [
 				73935	//Saitama
 			],
-			"image": "https://i.postimg.cc/Dw0fdhy6/Tier-Manga-Beginners.png",
+			"image": "https://cdn.awc.moe/static/badges/manga/tiers/beginners/new-lal/Tier-Manga-Beginners.png",
 			"thread": 6395
 		},
 		{	//Manga Tier: Intermediate
