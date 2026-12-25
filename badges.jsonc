@@ -5970,12 +5970,12 @@
 		{	//Summer 2026 Seasonal
 			//https://anilist.co/forum/thread/91038
 			"id": "seasonal2026Summer",
-			"name": "Summer 2026 Seasonal Challenge PLACEHOLDER",
+			"name": "Summer 2026 Seasonal Challenge",
 			"characters": [
-				46163	//Placeholder
+				281764	//Yamada
 			],
-			"image": "https://cdn.awc.moe/static/web/images/badge-placeholder.png",
-			"animated": "https://cdn.awc.moe/static/web/images/badge-placeholder.png",
+			"image": "https://cdn.awc.moe/static/badges/anime/seasonals/2026/Summer/ekM/Seasonal-2026-Summer-Static.png",
+			"animated": "https://cdn.awc.moe/static/badges/anime/seasonals/2026/Summer/ekM/Seasonal-2026-Summer-Animated.png",
 			"thread": 91038
 		},
 		{	//Fall 2026 Seasonal
@@ -6159,6 +6159,39 @@
 			"image": "https://i.postimg.cc/SxSW-5mwC/2025-Staff-Picks-Timed-Static.png",
 			"animated": "https://i.postimg.cc/bwwtg3tY/2025-Staff-Picks-Timed-Animated.png",
 			"thread": 86706
+		},
+		{	//Staff Picks: 2026 (Combined)
+			//https://anilist.co/forum/thread/94929
+			"id": "staffPicks2026Combined",
+			"name": "Staff Picks Challenge: 2026 (Combined)",
+			"characters": [
+				378973	//Yachiyo Runami
+			],
+			"image": "https://cdn.awc.moe/static/badges/anime/specials/staff-picks/2026/U8b/2026-Staff-Picks-Combined-Static.png",
+			"animated": "https://cdn.awc.moe/static/badges/anime/specials/staff-picks/2026/U8b/2026-Staff-Picks-Combined-Animated.png",
+			"thread": 94929
+		},
+		{	//Staff Picks: 2026 (Hanamaru)
+			//https://anilist.co/forum/thread/94929
+			"id": "staffPicks2026Hanamaru",
+			"name": "Staff Picks Challenge: 2026 (Hanamaru Mode)",
+			"characters": [
+				378973	//Yachiyo Runami
+			],
+			"image": "https://cdn.awc.moe/static/badges/anime/specials/staff-picks/2026/U8b/2026-Staff-Picks-Hanamaru-Static.png",
+			"animated": "https://cdn.awc.moe/static/badges/anime/specials/staff-picks/2026/U8b/2026-Staff-Picks-Hanamaru-Animated.png",
+			"thread": 94929
+		},
+		{	//Staff Picks: 2026 (Timed)
+			//https://anilist.co/forum/thread/94929
+			"id": "staffPicks2026Timed",
+			"name": "Staff Picks Challenge: 2026 (Timed Mode)",
+			"characters": [
+				378973	//Yachiyo Runami
+			],
+			"image": "https://cdn.awc.moe/static/badges/anime/specials/staff-picks/2026/U8b/2026-Staff-Picks-Timed-Static.png",
+			"animated": "https://cdn.awc.moe/static/badges/anime/specials/staff-picks/2026/U8b/2026-Staff-Picks-Timed-Animated.png",
+			"thread": 94929
 		},
 			/* Special */
 		{	//Arcade
